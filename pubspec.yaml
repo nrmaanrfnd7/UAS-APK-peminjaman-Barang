@@ -1,0 +1,37 @@
+name: sistem_peminjaman
+description: Aplikasi mobile untuk mengelola peminjaman barang
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+  intl: ^0.18.1
+  shared_preferences: ^2.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  
+  # fonts:
+  #   - family: Literata
+  #     fonts:
+  #       - asset: assets/fonts/Literata-Regular.ttf
+  #       - asset: assets/fonts/Literata-Bold.ttf
+  #         weight: 700
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/images/play_store_512.png
+  adaptive_icon_background: '#FFFFFF'
+  adaptive_icon_foreground: assets/images/play_store_512.png
