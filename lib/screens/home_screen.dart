@@ -49,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen>
         title: const Text('Konfirmasi Logout'),
         content: const Text('Apakah Anda yakin ingin keluar?'),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         actions: [
           TextButton(
@@ -65,6 +65,9 @@ class _HomeScreenState extends State<HomeScreen>
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: const Text('Logout'),
           ),
@@ -73,35 +76,68 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  Widget _buildActionButton({
+  Widget _buildMenuCard({
     required String title,
+    required IconData icon,
     required VoidCallback onPressed,
     required int index,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return TweenAnimationBuilder<double>(
-      duration: Duration(milliseconds: 300 + (index * 100)),
+      duration: Duration(milliseconds: 400 + (index * 100)),
       tween: Tween(begin: 0.0, end: 1.0),
       builder: (context, value, child) {
         return Transform.scale(
           scale: value,
           child: Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            child: ElevatedButton(
-              onPressed: onPressed,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 18),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
                 ),
-                elevation: 4,
-                shadowColor: Colors.black26,
-              ),
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onPressed,
+                borderRadius: BorderRadius.circular(24),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 60,
+                        height: 60,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFDB813).withOpacity(0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          icon,
+                          size: 32,
+                          color: const Color(0xFFFDB813),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black87,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -113,130 +149,148 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final headerHeight = (size.height * 0.18).clamp(110.0, 200.0);
+    final currentUser = AuthService.getCurrentUser();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      body: SafeArea(
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: SlideTransition(
-            position: _slideAnimation,
-            child: Column(
-              children: [
-                // Yellow Header
-                Container(
-                  height: headerHeight,
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Header Section
+            Container(
+              padding: const EdgeInsets.only(top: 60, left: 24, right: 24, bottom: 40),
+              decoration: BoxDecoration(
+                gradient: isDark 
+                  ? const LinearGradient(
+                      colors: [Color(0xFFB38600), Color(0xFFCC9900)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : const LinearGradient(
                       colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(30),
-                      bottomRight: Radius.circular(30),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 10,
-                        offset: Offset(0, 5),
-                      ),
-                    ],
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(40),
+                  bottomRight: Radius.circular(40),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                ],
+              ),
+              child: Column(
+                children: [
+                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Selamat Datang',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: isDark ? Colors.white70 : Colors.black54,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            (currentUser?.panggilan != null && currentUser!.panggilan!.isNotEmpty)
+                                ? currentUser!.panggilan!
+                                : (currentUser?.nama != null && currentUser!.nama.isNotEmpty 
+                                    ? currentUser!.nama 
+                                    : 'User'),
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                          ),
+                        ],
+                      ),
                       Container(
-                        height: 64,
-                        width: 64,
+                        padding: const EdgeInsets.all(8), // Add padding to make the circle nicely fit the icon
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
-                              blurRadius: 12,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
+                          shape: BoxShape.circle,
+                          color: isDark ? Colors.white24 : Colors.white,
                         ),
-                        child: const Icon(
-                          Icons.person,
-                          size: 34,
-                          color: Color(0xFFFDB813),
+                        child: IconButton(
+                          icon: const Icon(Icons.logout_rounded),
+                          color: isDark ? Colors.white : Colors.red,
+                          onPressed: () => _handleLogout(context),
                         ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Hallo, ${AuthService.getCurrentUser()?.nama ?? "User"}',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'Pengguna terdaftar',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.logout, color: Colors.black87),
-                        onPressed: () => _handleLogout(context),
-                        tooltip: 'Logout',
                       ),
                     ],
                   ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                      const SizedBox(height: 20),
-
-                      // Action Buttons untuk User
-                      _buildActionButton(
-                        title: 'Lihat Koleksi Buku',
-                        onPressed: () =>
-                            Navigator.pushNamed(context, '/products'),
-                        index: 0,
-                      ),
-                      _buildActionButton(
-                        title: 'Form Peminjaman',
-                        onPressed: () =>
-                            Navigator.pushNamed(context, '/borrow-form'),
-                        index: 1,
-                      ),
-                      _buildActionButton(
-                        title: 'Riwayat Peminjaman',
-                        onPressed: () =>
-                            Navigator.pushNamed(context, '/history'),
-                        index: 2,
-                      ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+
+            // Content Section
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 2,
+                mainAxisSpacing: 20,
+                crossAxisSpacing: 20,
+                childAspectRatio: 0.85,
+                children: [
+                  _buildMenuCard(
+                    title: 'Peminjaman',
+                    icon: Icons.add_circle_outline_rounded,
+                    index: 0,
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/products');
+                    },
+                  ),
+                  _buildMenuCard(
+                    title: 'Riwayat',
+                    icon: Icons.history_rounded,
+                    index: 1,
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/history');
+                    },
+                  ),
+                  if (currentUser?.role == 'admin') ...[
+                    _buildMenuCard(
+                      title: 'Kelola Buku',
+                      icon: Icons.book_rounded,
+                      index: 2,
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/manage_books');
+                      },
+                    ),
+                    _buildMenuCard(
+                      title: 'Laporan',
+                      icon: Icons.analytics_outlined,
+                      index: 3,
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/report');
+                      },
+                    ),
+                  ],
+                  _buildMenuCard(
+                    title: 'Akun & Pengaturan',
+                    icon: Icons.settings_rounded,
+                    index: currentUser?.role == 'admin' ? 4 : 2,
+                    onPressed: () async {
+                      await Navigator.pushNamed(context, '/profile');
+                      setState(() {}); // Refresh state to update greeting
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

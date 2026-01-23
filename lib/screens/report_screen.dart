@@ -13,28 +13,37 @@ class ReportScreen extends StatelessWidget {
     final selesaiPeminjaman =
         borrowers.where((b) => b.status != 'active').length;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Column(
         children: [
           // Header
           Container(
             padding:
                 const EdgeInsets.only(top: 50, left: 20, right: 20, bottom: 20),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              gradient: isDark 
+                  ? const LinearGradient(
+                      colors: [Color(0xFFB38600), Color(0xFFCC9900)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : const LinearGradient(
+                      colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+              borderRadius: const BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black12,
+                  color: Colors.black.withOpacity(0.05),
                   blurRadius: 10,
-                  offset: Offset(0, 5),
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
@@ -44,17 +53,17 @@ class ReportScreen extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black87),
+                    icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black87),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
-                const Center(
+                Center(
                   child: Text(
                     'Laporan Peminjaman',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: isDark ? Colors.white : Colors.black87,
                     ),
                   ),
                 ),
@@ -73,19 +82,23 @@ class ReportScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildStatCard(
+                          context,
                           title: 'Total',
                           value: totalPeminjaman.toString(),
                           icon: Icons.library_books,
                           color: Colors.blue,
+                          isDark: isDark,
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: _buildStatCard(
+                          context,
                           title: 'Aktif',
                           value: aktifPeminjaman.toString(),
                           icon: Icons.pending_actions,
                           color: Colors.orange,
+                          isDark: isDark,
                         ),
                       ),
                     ],
@@ -95,19 +108,23 @@ class ReportScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildStatCard(
+                          context,
                           title: 'Selesai',
                           value: selesaiPeminjaman.toString(),
                           icon: Icons.check_circle,
                           color: Colors.green,
+                          isDark: isDark,
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: _buildStatCard(
+                          context,
                           title: 'Terlambat',
                           value: '0',
                           icon: Icons.warning,
                           color: Colors.red,
+                          isDark: isDark,
                         ),
                       ),
                     ],
@@ -119,7 +136,7 @@ class ReportScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).cardColor,
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
@@ -132,11 +149,12 @@ class ReportScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                         Text(
                           'Daftar Peminjaman',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black87,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -151,13 +169,17 @@ class ReportScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         borrower.nama,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.bold,
+                                          color: isDark ? Colors.white : Colors.black87,
                                         ),
                                       ),
                                       Text(
                                         '${borrower.barang} • ${borrower.jumlah} item',
-                                        style: const TextStyle(fontSize: 13),
+                                        style: TextStyle(
+                                            fontSize: 13,
+                                            color: isDark ? Colors.white70 : Colors.black54,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -202,16 +224,18 @@ class ReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCard({
+  Widget _buildStatCard(
+    BuildContext context, {
     required String title,
     required String value,
     required IconData icon,
     required Color color,
+    required bool isDark,
   }) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -235,9 +259,9 @@ class ReportScreen extends StatelessWidget {
           ),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: Colors.grey,
+              color: isDark ? Colors.white70 : Colors.grey,
             ),
           ),
         ],

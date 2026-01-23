@@ -208,55 +208,60 @@ class _AddDataScreenState extends State<AddDataScreen> {
     );
   }
 
-  Widget _buildStatusIndicator() {
+  Widget _buildStatusIndicator(bool isDark) {
     final isTersedia = _selectedStatus == 'tersedia';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Status Buku',
+        Text(
+          'Status Otomatis',
           style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: isDark ? Colors.white70 : Colors.black87,
           ),
         ),
         const SizedBox(height: 8),
         Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: isTersedia ? Colors.green.withOpacity(0.1) : Colors.orange.withOpacity(0.1),
+            color: isTersedia
+                ? Colors.green.withOpacity(0.1)
+                : Colors.red.withOpacity(0.1),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isTersedia ? Colors.green : Colors.orange,
+              color: isTersedia ? Colors.green : Colors.red,
             ),
           ),
           child: Row(
             children: [
               Icon(
-                isTersedia ? Icons.check_circle : Icons.warning,
-                color: isTersedia ? Colors.green : Colors.orange,
-                size: 18,
+                isTersedia ? Icons.check_circle : Icons.remove_circle,
+                color: isTersedia ? Colors.green : Colors.red,
               ),
-              const SizedBox(width: 10),
-              Text(
-                isTersedia ? 'Tersedia' : 'Dipinjam',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: isTersedia ? Colors.green : Colors.orange,
-                ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isTersedia ? 'Tersedia' : 'Dipinjam',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: isTersedia ? Colors.green : Colors.red,
+                    ),
+                  ),
+                  Text(
+                    isTersedia
+                        ? 'Buku dapat dipinjam member'
+                        : 'Stok buku sedang kosong',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isTersedia ? Colors.green : Colors.red,
+                    ),
+                  ),
+                ],
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Status mengikuti jumlah stok: stok > 0 = tersedia, stok = 0 = dipinjam',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
           ),
         ),
       ],
@@ -266,11 +271,11 @@ class _AddDataScreenState extends State<AddDataScreen> {
   Widget _buildTextField({
     required String label,
     required TextEditingController controller,
-    required String? Function(String?) validator,
-    TextInputType? keyboardType,
-    int maxLines = 1,
-    String? hint,
+    String? Function(String?)? validator,
+    TextInputType keyboardType = TextInputType.text,
     bool isRequired = true,
+    String? hint,
+    required bool isDark,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,19 +283,18 @@ class _AddDataScreenState extends State<AddDataScreen> {
         RichText(
           text: TextSpan(
             text: label,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white70 : Colors.black87,
             ),
-            children: isRequired
-                ? const [
-                    TextSpan(
-                      text: ' *',
-                      style: TextStyle(color: Colors.red),
-                    ),
-                  ]
-                : const [],
+            children: [
+              if (isRequired)
+                const TextSpan(
+                  text: ' *',
+                  style: TextStyle(color: Colors.red),
+                ),
+            ],
           ),
         ),
         const SizedBox(height: 8),
@@ -298,10 +302,26 @@ class _AddDataScreenState extends State<AddDataScreen> {
           controller: controller,
           validator: validator,
           keyboardType: keyboardType,
-          maxLines: maxLines,
+          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.grey[400]),
+            hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.grey[400]),
+            filled: true,
+            fillColor: isDark ? const Color(0xFF2C2C2C) : Colors.white,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: isDark ? const Color(0xFF424242) : Colors.grey[300]!),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: isDark ? const Color(0xFF424242) : Colors.grey[300]!),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFFDB813), width: 2),
+            ),
           ),
         ),
       ],
@@ -312,9 +332,9 @@ class _AddDataScreenState extends State<AddDataScreen> {
     required String label,
     required String? value,
     required List<String> items,
-    required void Function(String?) onChanged,
+    required Function(String?) onChanged,
     required String hint,
-    bool isRequired = true,
+    required bool isDark,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,35 +342,53 @@ class _AddDataScreenState extends State<AddDataScreen> {
         RichText(
           text: TextSpan(
             text: label,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white70 : Colors.black87,
             ),
-            children: isRequired
-                ? const [
-                    TextSpan(
-                      text: ' *',
-                      style: TextStyle(color: Colors.red),
-                    ),
-                  ]
-                : const [],
+            children: const [
+              TextSpan(
+                text: ' *',
+                style: TextStyle(color: Colors.red),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           value: value,
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: TextStyle(color: Colors.grey[400]),
-          ),
           items: items.map((String item) {
             return DropdownMenuItem<String>(
               value: item,
-              child: Text(item),
+              child: Text(
+                  item,
+                  style: TextStyle(color: isDark ? Colors.white : Colors.black87)
+              ),
             );
           }).toList(),
           onChanged: onChanged,
+          dropdownColor: isDark ? const Color(0xFF2C2C2C) : Colors.white,
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.grey[400]),
+            filled: true,
+            fillColor: isDark ? const Color(0xFF2C2C2C) : Colors.white,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: isDark ? const Color(0xFF424242) : Colors.grey[300]!),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: isDark ? const Color(0xFF424242) : Colors.grey[300]!),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFFDB813), width: 2),
+            ),
+          ),
         ),
       ],
     );
@@ -358,27 +396,36 @@ class _AddDataScreenState extends State<AddDataScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Column(
         children: [
           // Header
           Container(
             padding: const EdgeInsets.only(top: 50, left: 20, right: 20, bottom: 20),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              gradient: isDark
+                  ? const LinearGradient(
+                      colors: [Color(0xFFB38600), Color(0xFFCC9900)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : const LinearGradient(
+                      colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+              borderRadius: const BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black12,
+                  color: Colors.black.withOpacity(0.05),
                   blurRadius: 10,
-                  offset: Offset(0, 5),
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
@@ -388,17 +435,17 @@ class _AddDataScreenState extends State<AddDataScreen> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black87),
+                    icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black87),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
-                const Center(
+                Center(
                   child: Text(
                     'Tambah Data',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: isDark ? Colors.white : Colors.black87,
                     ),
                   ),
                 ),
@@ -418,6 +465,7 @@ class _AddDataScreenState extends State<AddDataScreen> {
                       label: 'Judul Buku',
                       controller: _judulController,
                       validator: _validateJudul,
+                      isDark: isDark,
                     ),
                     const SizedBox(height: 20),
 
@@ -425,6 +473,7 @@ class _AddDataScreenState extends State<AddDataScreen> {
                       label: 'Penulis',
                       controller: _penulisController,
                       validator: _validatePenulis,
+                      isDark: isDark,
                     ),
                     const SizedBox(height: 20),
 
@@ -438,6 +487,7 @@ class _AddDataScreenState extends State<AddDataScreen> {
                         });
                       },
                       hint: 'Pilih kategori',
+                      isDark: isDark,
                     ),
                     const SizedBox(height: 20),
 
@@ -446,6 +496,7 @@ class _AddDataScreenState extends State<AddDataScreen> {
                       controller: _tahunController,
                       validator: _validateTahun,
                       keyboardType: TextInputType.number,
+                      isDark: isDark,
                     ),
                     const SizedBox(height: 20),
 
@@ -455,10 +506,11 @@ class _AddDataScreenState extends State<AddDataScreen> {
                       validator: _validateJumlah,
                       keyboardType: TextInputType.number,
                       hint: 'Jumlah stok tersedia',
+                      isDark: isDark,
                     ),
                     const SizedBox(height: 20),
 
-                    _buildStatusIndicator(),
+                    _buildStatusIndicator(isDark),
                     const SizedBox(height: 20),
 
                     _buildTextField(
@@ -466,6 +518,7 @@ class _AddDataScreenState extends State<AddDataScreen> {
                       controller: _coverController,
                       validator: _validateCover,
                       isRequired: false,
+                      isDark: isDark,
                     ),
                     const SizedBox(height: 30),
 
@@ -473,6 +526,8 @@ class _AddDataScreenState extends State<AddDataScreen> {
                     ElevatedButton(
                       onPressed: _isSubmitting ? null : _handleSubmit,
                       style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFDB813),
+                        foregroundColor: Colors.black,
                         minimumSize: const Size(double.infinity, 54),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),

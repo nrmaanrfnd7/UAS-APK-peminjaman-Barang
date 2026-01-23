@@ -30,12 +30,12 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
     // Check akan dilakukan di didChangeDependencies
     initializeDateFormatting('id_ID', null);
 
-    _jumlahController.text = '1';
+    _jumlahController.text = ''; // Kosongkan input jumlah
 
     final currentUser = AuthService.getCurrentUser();
-    if (currentUser != null) {
-      _peminjamController.text = currentUser.nama;
-    }
+    // if (currentUser != null) {
+    //   _peminjamController.text = currentUser.nama; // Kosongkan nama peminjam
+    // }
   }
 
   @override
@@ -108,20 +108,8 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
       context: context,
       initialDate: DateTime.now(),
       firstDate: DateTime.now(),
-      lastDate: DateTime(2026),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: Color(0xFFFDB813),
-              onPrimary: Colors.black,
-              surface: Colors.white,
-              onSurface: Colors.black,
-            ),
-          ),
-          child: child!,
-        );
-      },
+      lastDate: DateTime(DateTime.now().year + 5),
+
     );
 
     if (picked != null) {
@@ -218,8 +206,8 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
       username: currentUser?.username ?? 'guest',
     );
 
-    Borrower.addBorrower(borrower);
-    Product.decreaseStock(productToUpdate.id, jumlah);
+    await Borrower.addBorrower(borrower);
+    await Product.decreaseStock(productToUpdate.id, jumlah);
 
     final updatedProduct = Product.findById(productToUpdate.id);
     if (updatedProduct != null && _selectedProduct != null) {
@@ -239,14 +227,11 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
     await Future.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
     _formKey.currentState?.reset();
-    _jumlahController.text = '1';
+    _jumlahController.text = ''; // Kosongkan input jumlah
+    _peminjamController.clear(); // Pastikan nama juga kosong
     _tanggalPinjam = null;
     _tanggalKembali = null;
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      '/user-home',
-      (route) => route.settings.name == '/user-home' || route.isFirst,
-    );
+    Navigator.pushReplacementNamed(context, '/history');
   }
 
   void _showSnackBar(String message, {required bool isError}) {
@@ -270,16 +255,18 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
     String? hint,
     bool readOnly = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RichText(
           text: TextSpan(
             text: label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Colors.black87,
+              color: isDark ? Colors.white : Colors.black87,
             ),
             children: const [
               TextSpan(
@@ -295,11 +282,22 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
           validator: validator,
           keyboardType: keyboardType,
           readOnly: readOnly,
+          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.grey[400]),
-            filled: readOnly,
-            fillColor: readOnly ? Colors.grey[100] : Colors.white,
+            hintStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[400]),
+            filled: true,
+            fillColor: readOnly 
+                ? (isDark ? Colors.grey[800] : Colors.grey[100]) 
+                : (isDark ? const Color(0xFF2C2C2C) : Colors.white),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: isDark ? Colors.grey[700]! : Colors.grey[300]!),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: isDark ? Colors.grey[700]! : Colors.grey[300]!),
+            ),
             suffixIcon: readOnly
                 ? const Icon(Icons.lock, size: 16, color: Colors.grey)
                 : null,
@@ -314,16 +312,18 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
     required DateTime? date,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RichText(
           text: TextSpan(
             text: label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Colors.black87,
+              color: isDark ? Colors.white : Colors.black87,
             ),
             children: const [
               TextSpan(
@@ -339,8 +339,8 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFFE0E0E0)),
+              color: isDark ? const Color(0xFF2C2C2C) : Colors.white,
+              border: Border.all(color: isDark ? const Color(0xFF424242) : const Color(0xFFE0E0E0)),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -352,7 +352,9 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
                       : 'Pilih tanggal',
                   style: TextStyle(
                     fontSize: 15,
-                    color: date != null ? Colors.black87 : Colors.grey[400],
+                    color: date != null 
+                        ? (isDark ? Colors.white : Colors.black87) 
+                        : Colors.grey[400],
                   ),
                 ),
                 const Icon(
@@ -370,6 +372,8 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: Column(
         children: [
@@ -377,21 +381,27 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
           Container(
             padding:
                 const EdgeInsets.only(top: 50, left: 20, right: 20, bottom: 20),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              gradient: isDark 
+                ? const LinearGradient(
+                    colors: [Color(0xFFB38600), Color(0xFFCC9900)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : const LinearGradient(
+                    colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+              borderRadius: const BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black12,
+                  color: Colors.black.withOpacity(0.1),
                   blurRadius: 10,
-                  offset: Offset(0, 5),
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
@@ -401,17 +411,17 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black87),
+                    icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black87),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
-                const Center(
+                 Center(
                   child: Text(
                     'Form Peminjaman',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: isDark ? Colors.white : Colors.black87,
                     ),
                   ),
                 ),
@@ -432,7 +442,7 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
@@ -445,11 +455,11 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                             Text(
                               'Buku yang Dipilih:',
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.grey,
+                                color: isDark ? Colors.white70 : Colors.grey,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -495,10 +505,10 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
                                     children: [
                                       Text(
                                         _selectedProduct!.name,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
-                                          color: Colors.black87,
+                                          color: isDark ? Colors.white : Colors.black87,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -506,7 +516,7 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
                                         'Penulis: ${_selectedProduct!.penulis}',
                                         style: TextStyle(
                                           fontSize: 13,
-                                          color: Colors.grey[600],
+                                          color: isDark ? Colors.white60 : Colors.grey[600],
                                         ),
                                       ),
                                       const SizedBox(height: 2),
@@ -514,7 +524,7 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
                                         'Kategori: ${_selectedProduct!.category}',
                                         style: TextStyle(
                                           fontSize: 13,
-                                          color: Colors.grey[600],
+                                          color: isDark ? Colors.white60 : Colors.grey[600],
                                         ),
                                       ),
                                     ],
@@ -571,12 +581,14 @@ class _BorrowFormScreenState extends State<BorrowFormScreen> {
                     ElevatedButton(
                       onPressed: _isSubmitting ? null : _handleSubmit,
                       style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFDB813),
+                        foregroundColor: Colors.black,
                         minimumSize: const Size(double.infinity, 54),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
                         elevation: 4,
-                        shadowColor: Colors.black26,
+                        shadowColor: const Color(0xFFFDB813).withOpacity(0.4),
                       ),
                       child: _isSubmitting
                           ? const Row(

@@ -170,14 +170,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
         .toSet()
         .toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return DropdownButtonFormField<String?>(
-      value: _selectedCategory,
+      initialValue: _selectedCategory,
+      dropdownColor: isDark ? const Color(0xFF2C2C2C) : Colors.white,
+      style: TextStyle(color: isDark ? Colors.white : Colors.black87),
       decoration: InputDecoration(
         labelText: 'Filter kategori',
+        labelStyle: TextStyle(color: isDark ? Colors.white70 : Colors.black54),
         hintText: 'Semua kategori',
+        hintStyle: TextStyle(color: isDark ? Colors.white54 : Colors.grey),
         filled: true,
-        fillColor: Colors.grey[50],
+        fillColor: isDark ? const Color(0xFF2C2C2C) : Colors.grey[50],
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -185,7 +191,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
-            color: Colors.grey[200]!,
+            color: isDark ? Colors.grey[800]! : Colors.grey[200]!,
             width: 1,
           ),
         ),
@@ -196,14 +202,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
       items: [
-        const DropdownMenuItem<String?>(
+         DropdownMenuItem<String?>(
           value: null,
-          child: Text('Semua kategori'),
+          child: Text('Semua kategori', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
         ),
         ...categories.map(
           (category) => DropdownMenuItem<String?>(
             value: category,
-            child: Text(category),
+            child: Text(category, style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
           ),
         ),
       ],
@@ -215,18 +221,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
     if (_searchHistory.isEmpty) {
       return const SizedBox.shrink();
     }
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return AnimatedCrossFade(
       firstChild: const SizedBox.shrink(),
       secondChild: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 12),
-          const Text(
+           Text(
             'Riwayat pencarian',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Colors.black54,
+              color: isDark ? Colors.white70 : Colors.black54,
             ),
           ),
           const SizedBox(height: 8),
@@ -234,7 +242,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _searchHistory.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
+            separatorBuilder: (_, __) => Divider(height: 1, color: isDark ? Colors.grey[800] : Colors.grey[300]),
             itemBuilder: (context, index) {
               final item = _searchHistory[index];
               return ListTile(
@@ -242,7 +250,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 leading: const Icon(Icons.history, color: Colors.grey),
                 title: Text(
                   item,
-                  style: const TextStyle(fontSize: 14, color: Colors.black87),
+                  style: TextStyle(fontSize: 14, color: isDark ? Colors.white : Colors.black87),
                 ),
                 trailing: IconButton(
                   icon: const Icon(Icons.close, color: Colors.grey),
@@ -263,6 +271,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Widget _buildProductCard(Product product, int index) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return TweenAnimationBuilder<double>(
       duration: Duration(milliseconds: 300 + (index * 100)),
       tween: Tween(begin: 0.0, end: 1.0),
@@ -284,7 +294,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               borderRadius: BorderRadius.circular(16),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
@@ -322,10 +332,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       children: [
                         Text(
                           product.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                            color: isDark ? Colors.white : Colors.black87,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -350,7 +360,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Row(
+                         Row(
                           children: [
                             Flexible(
                               child: FittedBox(
@@ -474,27 +484,35 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: Column(
         children: [
           // Header with back button
           Container(
             padding: const EdgeInsets.only(top: 50, left: 20, right: 20, bottom: 20),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              gradient: isDark 
+                ? const LinearGradient(
+                    colors: [Color(0xFFB38600), Color(0xFFCC9900)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : const LinearGradient(
+                    colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+              borderRadius: const BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black12,
+                  color: Colors.black.withOpacity(0.1),
                   blurRadius: 10,
-                  offset: Offset(0, 5),
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
@@ -504,17 +522,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black87),
+                    icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black87),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
-                const Center(
+                 Center(
                   child: Text(
                     'Daftar Produk',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: isDark ? Colors.white : Colors.black87,
                     ),
                   ),
                 ),
@@ -534,9 +552,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           focusNode: _searchFocusNode,
                           controller: _searchController,
                           onSubmitted: (_) => _handleSearch(),
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                           decoration: InputDecoration(
                             hintText: 'Cari buku yang tersedia...',
-                            hintStyle: TextStyle(color: Colors.grey[400]),
+                            hintStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[500]),
                             prefixIcon: const Icon(
                               Icons.search,
                               color: Color(0xFFFDB813),
@@ -546,7 +565,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               onPressed: _handleSearch,
                             ),
                             filled: true,
-                            fillColor: Colors.grey[50],
+                            fillColor: isDark ? const Color(0xFF2C2C2C) : Colors.grey[50],
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
@@ -554,7 +573,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide(
-                                color: Colors.grey[200]!,
+                                color: isDark ? Colors.grey[800]! : Colors.grey[200]!,
                                 width: 1,
                               ),
                             ),
@@ -585,14 +604,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       Icon(
                                         Icons.search_off,
                                         size: 70,
-                                        color: Colors.grey[300],
+                                        color: isDark ? Colors.white24 : Colors.grey[300],
                                       ),
                                       const SizedBox(height: 16),
                                       Text(
                                         'Tidak ada produk untuk ditampilkan',
                                         style: TextStyle(
                                           fontSize: 16,
-                                          color: Colors.grey[600],
+                                          color: isDark ? Colors.grey[400] : Colors.grey[600],
                                         ),
                                       ),
                                     ],

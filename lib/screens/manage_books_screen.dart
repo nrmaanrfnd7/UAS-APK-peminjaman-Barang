@@ -171,7 +171,7 @@ class _EditProductSheetState extends State<_EditProductSheet> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _selectedKategori,
+              initialValue: _selectedKategori,
               items: widget.kategoriOptions
                   .map(
                     (kategori) => DropdownMenuItem(
@@ -240,7 +240,7 @@ class _EditProductSheetState extends State<_EditProductSheet> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: statusColor.withOpacity(0.12),
+                color: statusColor.withValues(alpha:0.12),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: statusColor),
               ),
@@ -383,7 +383,7 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
   void _deleteProduct(int id) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Konfirmasi Hapus'),
         content: const Text('Apakah Anda yakin ingin menghapus buku ini?'),
         shape: RoundedRectangleBorder(
@@ -391,7 +391,7 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Batal'),
           ),
           ElevatedButton(
@@ -401,7 +401,8 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
               setState(() {
                 _products = Product.getProducts();
               });
-              Navigator.pop(context);
+              // Use state context which is guarded by !mounted check
+              Navigator.of(context).pop(); 
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Buku berhasil dihapus'),
@@ -422,28 +423,37 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Column(
         children: [
           // Header
           Container(
             padding:
                 const EdgeInsets.only(top: 50, left: 20, right: 20, bottom: 20),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              gradient: isDark 
+                  ? const LinearGradient(
+                      colors: [Color(0xFFB38600), Color(0xFFCC9900)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : const LinearGradient(
+                      colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+              borderRadius: const BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black12,
+                  color: Colors.black.withOpacity(0.05),
                   blurRadius: 10,
-                  offset: Offset(0, 5),
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
@@ -453,17 +463,17 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black87),
+                    icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black87),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
-                const Center(
+                Center(
                   child: Text(
                     'Kelola Buku',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: isDark ? Colors.white : Colors.black87,
                     ),
                   ),
                 ),
@@ -481,14 +491,14 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
                         Icon(
                           Icons.inbox_outlined,
                           size: 80,
-                          color: Colors.grey[300],
+                          color: isDark ? Colors.white24 : Colors.grey[300],
                         ),
                         const SizedBox(height: 16),
                         Text(
                           'Belum ada buku',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.grey[600],
+                            color: isDark ? Colors.white70 : Colors.grey[600],
                           ),
                         ),
                       ],
@@ -500,6 +510,7 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
                     itemBuilder: (context, index) {
                       final product = _products[index];
                       return Card(
+                        color: Theme.of(context).cardColor,
                         margin: const EdgeInsets.only(bottom: 16),
                         elevation: 2,
                         shape: RoundedRectangleBorder(
@@ -525,14 +536,14 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
                                                 fit: BoxFit.cover,
                                                 errorBuilder: (context, error, stackTrace) {
                                                   return Container(
-                                                    color: Colors.grey[200],
-                                                    child: const Icon(Icons.book, size: 32),
+                                                    color: isDark ? Colors.grey[800] : Colors.grey[200],
+                                                    child: Icon(Icons.book, size: 32, color: isDark ? Colors.white54 : Colors.grey),
                                                   );
                                                 },
                                               )
                                             : Container(
-                                                color: Colors.grey[200],
-                                                child: const Icon(Icons.book, size: 32),
+                                                color: isDark ? Colors.grey[800] : Colors.grey[200],
+                                                child: Icon(Icons.book, size: 32, color: isDark ? Colors.white54 : Colors.grey),
                                               ),
                                       ),
                                     ),
@@ -545,7 +556,8 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
                                             style: OutlinedButton.styleFrom(
                                               padding: const EdgeInsets.symmetric(vertical: 10),
                                               minimumSize: const Size(0, 40),
-                                              foregroundColor: Colors.blueGrey,
+                                              foregroundColor: isDark ? const Color(0xFFFDB813) : Colors.blueGrey,
+                                              side: BorderSide(color: isDark ? const Color(0xFFFDB813).withOpacity(0.5) : Colors.blueGrey.withOpacity(0.5)),
                                             ),
                                             child: const Icon(Icons.edit, size: 20),
                                           ),
@@ -575,30 +587,31 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
                                   children: [
                                     Text(
                                       product.name,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
+                                        color: isDark ? Colors.white : Colors.black87,
                                       ),
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
                                       'Penulis: ${product.penulis}',
-                                      style: const TextStyle(fontSize: 13),
+                                      style: TextStyle(fontSize: 13, color: isDark ? Colors.white70 : Colors.black87),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       'Kategori: ${product.category}',
-                                      style: const TextStyle(fontSize: 13),
+                                      style: TextStyle(fontSize: 13, color: isDark ? Colors.white70 : Colors.black87),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       'Tahun Terbit: ${product.tahunTerbit}',
-                                      style: const TextStyle(fontSize: 13),
+                                      style: TextStyle(fontSize: 13, color: isDark ? Colors.white70 : Colors.black87),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       'Jumlah: ${product.jumlah}',
-                                      style: const TextStyle(fontSize: 13),
+                                      style: TextStyle(fontSize: 13, color: isDark ? Colors.white70 : Colors.black87),
                                     ),
                                     const SizedBox(height: 12),
                                     Wrap(
@@ -635,15 +648,17 @@ class _ManageBooksScreenState extends State<ManageBooksScreen> {
                                             vertical: 4,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.blueGrey.withOpacity(0.12),
+                                            color: isDark 
+                                                ? Colors.white.withOpacity(0.1) 
+                                                : Colors.blueGrey.withOpacity(0.12),
                                             borderRadius: BorderRadius.circular(8),
                                           ),
                                           child: Text(
                                             'Stok: ${product.jumlah}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
-                                              color: Colors.blueGrey,
+                                              color: isDark ? Colors.white70 : Colors.blueGrey,
                                             ),
                                           ),
                                         ),

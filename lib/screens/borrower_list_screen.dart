@@ -26,6 +26,8 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
 
   Future<void> _loadBorrowers() async {
     await Future.delayed(const Duration(milliseconds: 500));
+    // Check status keterlambatan setiap kali list dimuat
+    await Borrower.checkOverdue();
     final latest = Borrower.getBorrowers();
     setState(() {
       _borrowers = latest.toList();
@@ -67,6 +69,7 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
                 children: _statusOptions.map((option) {
                   final value = option['value']!;
                   final label = option['label']!;
+                  // ignore: deprecated_member_use
                   return RadioListTile<String>(
                     value: value,
                     groupValue: tempStatus,
@@ -97,6 +100,7 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
     );
 
     if (result == true && tempStatus != borrower.status) {
+      if (!mounted) return;
       final success = _updateStockForStatusChange(borrower, tempStatus);
       if (!success) {
         return;
@@ -130,7 +134,7 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
           ElevatedButton(
             onPressed: () {
               final product = Product.findByName(borrower.barang);
-              if (product != null && borrower.status == 'active') {
+              if (product != null && (borrower.status == 'active' || borrower.status == 'overdue')) {
                 Product.restoreStock(product.id, borrower.jumlah);
               }
               Borrower.removeBorrower(borrower.id);
@@ -167,16 +171,15 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
     }
 
     final previousStatus = borrower.status;
-    if (previousStatus == newStatus) {
-      return true;
-    }
+    final bool wasHoldingStock = previousStatus == 'active' || previousStatus == 'overdue';
+    final bool willHoldStock = newStatus == 'active' || newStatus == 'overdue';
 
-    if (previousStatus == 'active' && newStatus != 'active') {
+    if (wasHoldingStock && !willHoldStock) {
       Product.restoreStock(product.id, borrower.jumlah);
       return true;
     }
 
-    if (previousStatus != 'active' && newStatus == 'active') {
+    if (!wasHoldingStock && willHoldStock) {
       final latestProduct = Product.findByName(borrower.barang);
       if (latestProduct == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -192,7 +195,7 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Stok tersedia hanya ${latestProduct.jumlah}. Tidak dapat mengubah ke status aktif.',
+              'Stok tersedia hanya ${latestProduct.jumlah}. Tidak dapat mengubah status.',
             ),
             backgroundColor: Colors.red,
           ),
@@ -207,7 +210,7 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
     return true;
   }
 
-  Widget _buildBorrowerCard(Borrower borrower, int index) {
+  Widget _buildBorrowerCard(Borrower borrower, int index, bool isDark) {
     return TweenAnimationBuilder<double>(
       duration: Duration(milliseconds: 300 + (index * 100)),
       tween: Tween(begin: 0.0, end: 1.0),
@@ -219,7 +222,7 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
             child: Container(
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
@@ -242,8 +245,10 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
                         borderRadius: BorderRadius.circular(12),
                         gradient: borrower.image != null
                             ? null
-                            : const LinearGradient(
-                                colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
+                            : LinearGradient(
+                                colors: isDark
+                                    ? [const Color(0xFFB38600), const Color(0xFFCC9900)]
+                                    : [const Color(0xFFFDB813), const Color(0xFFFDC02F)],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
@@ -286,10 +291,10 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
                               Expanded(
                                 child: Text(
                                   borrower.nama,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.black87,
+                                    color: isDark ? Colors.white : Colors.black87,
                                   ),
                                 ),
                               ),
@@ -304,7 +309,9 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
                                     decoration: BoxDecoration(
                                       color: borrower.status == 'active'
                                           ? Colors.green.withOpacity(0.15)
-                                          : Colors.grey.withOpacity(0.15),
+                                          : borrower.status == 'overdue'
+                                              ? Colors.red.withOpacity(0.15)
+                                              : Colors.grey.withOpacity(0.15),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Row(
@@ -313,23 +320,31 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
                                         Icon(
                                           borrower.status == 'active'
                                               ? Icons.check_circle
-                                              : Icons.cancel,
+                                              : borrower.status == 'overdue'
+                                                  ? Icons.warning_amber_rounded
+                                                  : Icons.check_circle_outline,
                                           size: 14,
                                           color: borrower.status == 'active'
                                               ? Colors.green
-                                              : Colors.grey,
+                                              : borrower.status == 'overdue'
+                                                  ? Colors.red
+                                                  : isDark ? Colors.white54 : Colors.grey,
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
                                           borrower.status == 'active'
                                               ? 'Aktif'
-                                              : 'Selesai',
+                                              : borrower.status == 'overdue'
+                                                  ? 'Terlambat'
+                                                  : 'Selesai',
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
                                             color: borrower.status == 'active'
                                                 ? Colors.green
-                                                : Colors.grey,
+                                                : borrower.status == 'overdue'
+                                                    ? Colors.red
+                                                    : isDark ? Colors.white54 : Colors.grey,
                                           ),
                                         ),
                                       ],
@@ -337,9 +352,9 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   PopupMenuButton<String>(
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.more_vert,
-                                      color: Colors.black54,
+                                      color: isDark ? Colors.white70 : Colors.black54,
                                     ),
                                     onSelected: (value) =>
                                         _handleBorrowerAction(value, borrower),
@@ -362,21 +377,25 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
                           _buildInfoRow(
                             label: 'Barang',
                             value: borrower.barang,
+                            isDark: isDark,
                           ),
                           const SizedBox(height: 6),
                           _buildInfoRow(
                             label: 'Jumlah',
                             value: '${borrower.jumlah} item',
+                            isDark: isDark,
                           ),
                           const SizedBox(height: 6),
                           _buildInfoRow(
                             label: 'Tanggal Pinjam',
                             value: borrower.tanggalPinjam,
+                            isDark: isDark,
                           ),
                           const SizedBox(height: 6),
                           _buildInfoRow(
                             label: 'Tanggal Kembali',
                             value: borrower.tanggalKembali,
+                            isDark: isDark,
                           ),
                         ],
                       ),
@@ -391,7 +410,7 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
     );
   }
 
-  Widget _buildInfoRow({required String label, required String value}) {
+  Widget _buildInfoRow({required String label, required String value, required bool isDark}) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -401,7 +420,7 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
             '$label:',
             style: TextStyle(
               fontSize: 13,
-              color: Colors.grey[600],
+              color: isDark ? Colors.white54 : Colors.grey[600],
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -409,9 +428,9 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
-              color: Colors.black87,
+              color: isDark ? Colors.white : Colors.black87,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -466,28 +485,37 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Column(
         children: [
           // Header
           Container(
             padding:
                 const EdgeInsets.only(top: 50, left: 20, right: 20, bottom: 20),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              gradient: isDark
+                  ? const LinearGradient(
+                      colors: [Color(0xFFB38600), Color(0xFFCC9900)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : const LinearGradient(
+                      colors: [Color(0xFFFDB813), Color(0xFFFDC02F)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+              borderRadius: const BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black12,
+                  color: Colors.black.withOpacity(0.05),
                   blurRadius: 10,
-                  offset: Offset(0, 5),
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
@@ -497,17 +525,17 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black87),
+                    icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black87),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
-                const Center(
+                Center(
                   child: Text(
                     'Daftar Peminjam',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: isDark ? Colors.white : Colors.black87,
                     ),
                   ),
                 ),
@@ -528,6 +556,7 @@ class _BorrowerListScreenState extends State<BorrowerListScreen> {
                           return _buildBorrowerCard(
                             _filteredBorrowers[index],
                             index,
+                            isDark,
                           );
                         },
                       ),

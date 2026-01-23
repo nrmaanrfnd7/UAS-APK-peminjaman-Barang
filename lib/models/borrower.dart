@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Borrower {
@@ -59,6 +61,41 @@ class Borrower {
       _borrowers = decoded
           .map((item) => Borrower.fromJson(item as Map<String, dynamic>))
           .toList();
+      
+      // Cek status keterlambatan
+      await checkOverdue();
+    }
+  }
+
+  static Future<void> checkOverdue() async {
+    bool hasChanges = false;
+    final now = DateTime.now();
+    // Normalisasi hari ini ke jam 00:00:00 untuk perbandingan tanggal saja
+    final today = DateTime(now.year, now.month, now.day);
+    
+    final dateFormat = DateFormat('dd MMMM yyyy', 'id_ID');
+
+    for (var i = 0; i < _borrowers.length; i++) {
+      final borrower = _borrowers[i];
+      
+      if (borrower.status == 'active') {
+        try {
+          final returnDate = dateFormat.parse(borrower.tanggalKembali);
+          
+          // Jika tanggal kembali lebih kecil (sebelum) hari ini, berarti terlambat
+          // Contoh: Kembali tgl 16, Hari ini tgl 17. 16 < 17 (true) -> Overdue
+          if (returnDate.isBefore(today)) {
+            _borrowers[i] = borrower.copyWith(status: 'overdue');
+            hasChanges = true;
+          }
+        } catch (e) {
+          debugPrint('Error parsing date for borrower ${borrower.id}: $e');
+        }
+      }
+    }
+
+    if (hasChanges) {
+      await _persistBorrowers();
     }
   }
 
@@ -71,6 +108,7 @@ class Borrower {
   static List<Borrower> getBorrowers() => List.unmodifiable(_borrowers);
 
   static Future<void> addBorrower(Borrower borrower) async {
+    debugPrint('BORROWER DEBUG: Adding borrower ${borrower.nama} with username ${borrower.username}');
     _borrowers.insert(0, borrower);
     await _persistBorrowers();
   }
